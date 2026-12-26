@@ -196,19 +196,17 @@ jobs:
         id: prepare
         shell: bash scripts/ci/linux_bundle_shell.sh build {0}
         timeout-minutes: 40
-        env:
-          HERMES_BUILD_COMMIT: ${{ github.sha }}
+        # Le conteneur ne recoit pas HERMES_BUILD_COMMIT (liste blanche du userland) :
+        # on ecrit le SHA litteralement dans la commande.
         run: |
           python3 scripts/bundles/desktop.py \
-            --commit "$HERMES_BUILD_COMMIT" --variant bundled --prepare-only \
+            --commit "${{ github.sha }}" --variant bundled --prepare-only \
             --work "$GITHUB_WORKSPACE/.build/desktop-job" --cache "$GITHUB_WORKSPACE/.cache/desktop-inputs"
           python3 -m scripts.ci.desktop_commands "$GITHUB_WORKSPACE/.build/desktop-job/prepared.json"
 
       - name: Build and package
         shell: bash scripts/ci/linux_bundle_shell.sh build {0}
         timeout-minutes: 35
-        env:
-          HERMES_BUILD_COMMIT: ${{ github.sha }}
         run: |
           python scripts/bundles/desktop.py \
             --prepared "$GITHUB_WORKSPACE/.build/desktop-job/prepared.json" --variant bundled
